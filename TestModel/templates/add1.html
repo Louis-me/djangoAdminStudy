@@ -1,0 +1,12 @@
+<html>
+<head><title>Django Page</title></head>
+<body><h1>新增</h1>
+<form method="POST" action="{% url 'book_add' %}">
+    <input name="title" type="text" placeholder="title" required><br>
+    <input name="price" type="number" placeholder="price" step="0.01" required><br>
+    {{ error }} <br/>
+    <button id="btn" type="submit">确认</button>
+    {% csrf_token %}
+</form>
+</body>
+</html>

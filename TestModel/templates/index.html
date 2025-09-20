@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>书籍主页</title>
+</head>
+<body>
+<div style="display:block">
+<p>
+    <a href="{% url 'logout' %}">Logout</a>
+</p>
+
+    <form method="get" action="">
+        <label for="title">Search by Title:</label>
+        <input type="text" id="title" name="title" value="{{ search_term }}">
+        <button type="submit">Search</button>
+    </form>
+</div>
+<div>
+    <a href="{% url 'book_add' %}">新增</a>
+</div>
+{% if latest_book_list %}
+    <ul>
+    {% for book in latest_book_list %}
+        <li>{{book.id}}--<a href="{% url 'book_detail' book.id%}">{{book.title}}</a>--<a href="{% url 'book_edit' book.id%}">编辑</a>
+        <form action="{% url 'book_delete' book.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('确定要删除这本书吗？')">删除</button>
+            </form>
+        </li>
+    {% endfor %}
+    </ul>
+<!-- Pagination controls -->
+ <div class="pagination">
+    <span class="step-links">
+        {% if latest_book_list.has_previous %}
+            <a href="?page=1&title={{ search_term }}">« 首页</a>
+            <a href="?page={{ page_obj.previous_page_number }}&title={{ search_term }}">上一页</a>
+        {% endif %}
+
+        <span class="current">
+            第 {{ latest_book_list.number }} 页 / 共 {{ latest_book_list.paginator.num_pages }} 页
+        </span>
+
+        {% if latest_book_list.has_next %}
+            <a href="?page={{ latest_book_list.next_page_number }}&title={{ search_term }}">下一页</a>
+            <a href="?page={{ latest_book_list.paginator.num_pages }}&title={{ search_term }}">末页 »</a>
+        {% endif %}
+    </span>
+</div>
+
+
+{% else %}
+    <p>No book are available.</p>
+{% endif %}
+</body>
+</html>

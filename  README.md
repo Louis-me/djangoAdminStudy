@@ -1,0 +1,2 @@
+- view1.py urls1.py 是最原始的django用法
+- view.py urls.py 是用的类视图和form表单视图的用法 

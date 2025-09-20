@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>详情页面</title>
+</head>
+<body>
+<div>
+    <p>id:{{ book.id }}</p>
+    <p>标题：{{ book.title }}</p>
+    <p>价格：{{ book.price }}</p>
+    <p>日期：{{ book.pub_date }}</p>
+</div>
+<a href="{% url 'book_list' %}">Back to List</a>
+
+</body>
+</html>
