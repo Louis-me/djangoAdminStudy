@@ -1,0 +1,13 @@
+<html>
+<head><title>Django Page</title></head>
+<body><h1>新增出版社</h1>
+<form method="POST" action="{% url 'publish_add' %}">
+    <input name="name" type="text" placeholder="name" required><br>
+    <input name="city" type="text" placeholder="city" required><br>
+    <input name="email" type="email" placeholder="email"  required><br>
+    {{ error }} <br/>
+    <button id="btn" type="submit">确认</button>
+    {% csrf_token %}
+</form>
+</body>
+</html>

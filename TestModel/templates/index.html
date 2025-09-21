@@ -17,41 +17,41 @@
     </form>
 </div>
 <div>
-    <a href="{% url 'book_add' %}">新增</a>
+    <a href="{% url 'book_add' %}">新增书籍</a>
+    <a href="{% url 'author_list' %}">作者</a>
 </div>
-{% if latest_book_list %}
-    <ul>
-    {% for book in latest_book_list %}
-        <li>{{book.id}}--<a href="{% url 'book_detail' book.id%}">{{book.title}}</a>--<a href="{% url 'book_edit' book.id%}">编辑</a>
-        <form action="{% url 'book_delete' book.id %}" method="post" style="display:inline;">
-                {% csrf_token %}
-                <button type="submit" onclick="return confirm('确定要删除这本书吗？')">删除</button>
-            </form>
-        </li>
-    {% endfor %}
-    </ul>
-<!-- Pagination controls -->
- <div class="pagination">
-    <span class="step-links">
-        {% if latest_book_list.has_previous %}
-            <a href="?page=1&title={{ search_term }}">« 首页</a>
-            <a href="?page={{ page_obj.previous_page_number }}&title={{ search_term }}">上一页</a>
-        {% endif %}
-
-        <span class="current">
-            第 {{ latest_book_list.number }} 页 / 共 {{ latest_book_list.paginator.num_pages }} 页
+      {% if latest_book_list %}
+        <ul>
+        {% for book in latest_book_list %}
+            <li>{{ book.id }}--<a href="{% url 'book_detail' book.id %}">{{ book.title }}</a>--{{ book.publish.name }}--
+                <a href="{% url 'book_edit' book.id %}">编辑</a>
+                <form action="{% url 'book_delete' book.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" onclick="return confirm('确定要删除这本书吗？')">删除</button>
+                </form>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No books found.</p>
+    {% endif %}
+    <!-- Pagination links -->
+    <div class="pagination">
+        <span class="step-links">
+            {% if is_paginated %}
+                {% if page_obj.has_previous %}
+                    <a href="?page=1">&laquo; first</a>
+                    <a href="?page={{ page_obj.previous_page_number }}">previous</a>
+                {% endif %}
+                <span class="current">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                </span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">next</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}">last &raquo;</a>
+                {% endif %}
+            {% endif %}
         </span>
-
-        {% if latest_book_list.has_next %}
-            <a href="?page={{ latest_book_list.next_page_number }}&title={{ search_term }}">下一页</a>
-            <a href="?page={{ latest_book_list.paginator.num_pages }}&title={{ search_term }}">末页 »</a>
-        {% endif %}
-    </span>
-</div>
-
-
-{% else %}
-    <p>No book are available.</p>
-{% endif %}
+    </div>
 </body>
 </html>

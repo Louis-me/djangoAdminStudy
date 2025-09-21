@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Author Detail</title>
+</head>
+<body>
+    <h1>{{ author.name }} Details</h1>
+    <p>Name: {{ author.name }}</p>
+    <p>Age: {{ author.age }}</p>
+    <p>Gender: {{ author.au_detail.get_gender_display }}</p>
+    <p>Tel: {{ author.au_detail.tel }}</p>
+    <p>Address: {{ author.au_detail.addr }}</p>
+    <p>Birthday: {{ author.au_detail.birthday }}</p>
+    <a href="{% url 'author_list' %}">Back to list</a>
+</body>
+</html>

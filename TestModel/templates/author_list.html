@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Author List</title>
+</head>
+<body>
+    <h1>Author List</h1>
+    <a href="{% url 'author_new' %}">Add New Author</a>
+    <ul>
+    {% for author in authors %}
+        <li>
+            {{ author.id }}--
+            <a href="{% url 'author_detail' author.id %}">{{ author.name }}</a>--
+            <a href="{% url 'author_edit' author.id %}">Edit</a>
+            <form action="{% url 'author_delete' author.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('确定要删除这个作者吗？')">Delete</button>
+            </form>
+        </li>
+    {% endfor %}
+    </ul>
+</body>
+</html>

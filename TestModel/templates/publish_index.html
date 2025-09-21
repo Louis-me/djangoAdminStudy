@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>出版商</title>
+</head>
+<body>
+<div style="display:block">
+<p>
+    <a href="{% url 'logout' %}">Logout</a>
+</p>
+
+    <form method="get" action="">
+        <label for="name">Search by Title:</label>
+        <input type="text" id="name" name="name" value="{{ search_term }}">
+        <button type="submit">Search</button>
+    </form>
+</div>
+<div>
+    <a href="{% url 'publish_add' %}">新增</a>
+</div>
+{% if latest_publish_list %}
+    <ul>
+    {% for publish in latest_publish_list %}
+        <li>{{publish.id}}--{{publish.name}}</li>
+    {% endfor %}
+    </ul>
+<!-- Pagination controls -->
+ <div class="pagination">
+    <span class="step-links">
+        {% if latest_publish_list.has_previous %}
+            <a href="?page=1&title={{ search_term }}">« 首页</a>
+            <a href="?page={{ page_obj.previous_page_number }}&title={{ search_term }}">上一页</a>
+        {% endif %}
+
+        <span class="current">
+            第 {{ latest_publish_list.number }} 页 / 共 {{ latest_publish_list.paginator.num_pages }} 页
+        </span>
+
+        {% if latest_publish_list.has_next %}
+            <a href="?page={{ latest_book_list.next_page_number }}&title={{ search_term }}">下一页</a>
+            <a href="?page={{ latest_book_list.paginator.num_pages }}&title={{ search_term }}">末页 »</a>
+        {% endif %}
+    </span>
+</div>
+
+
+{% else %}
+    <p>No publish are available.</p>
+{% endif %}
+</body>
+</html>

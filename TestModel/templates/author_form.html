@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if object %}Edit{% else %}Add{% endif %} Author</title>
+</head>
+<body>
+    <h1>{% if object %}Edit{% else %}Add{% endif %} Author</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        {{ detail_form.non_field_errors }}
+        {{ detail_form.as_p }}
+        <button type="submit">{% if object %}Save changes{% else %}Save{% endif %}</button>
+    </form>
+    <a href="{% url 'author_list' %}">Back to list</a>
+</body>
+</html>
+
+

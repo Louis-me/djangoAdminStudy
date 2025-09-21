@@ -7,7 +7,9 @@ from django.utils.timezone import now
 from django.views.generic import TemplateView, CreateView, ListView, DetailView, UpdateView, DeleteView
 
 from TestModel.forms.book import BookForm
-from TestModel.models import Book
+from TestModel.forms.forms import AuthorForm, AuthorDetailForm
+from TestModel.forms.publish import PublishForm
+from TestModel.models import Book, Publish, Author
 
 
 class BookAdd(LoginRequiredMixin, CreateView):
@@ -82,3 +84,105 @@ class BookList(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['search_term'] = self.request.GET.get("title", "")
         return context
+
+
+class PublishList(LoginRequiredMixin, ListView):
+    model = Publish
+    template_name = 'publish_index.html'
+    context_object_name = 'latest_publish_list'
+    paginate_by = 5
+
+    def get_queryset(self):
+        name = self.request.GET.get("name", "")
+        if name:
+            return Publish.objects.filter(name__contains=name).order_by("-id")
+        else:
+            return Publish.objects.order_by("-id")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['search_term'] = self.request.GET.get("name", "")
+        return context
+
+
+class PublishAdd(LoginRequiredMixin, CreateView):
+    model = Publish
+    form_class = PublishForm
+
+    template_name = 'publish_add1.html'
+    success_url = reverse_lazy('publish_list')
+    # 默认实现了 form_valid()  简单重定向至 success_url
+    def form_valid(self, form):
+        book = form.save(commit=False)
+        book.save()
+        return super().form_valid(form)
+# Author Views
+class AuthorList(LoginRequiredMixin, ListView):
+    model = Author
+    template_name = 'author_list.html'
+    context_object_name = 'authors'
+
+
+class AuthorCreate(LoginRequiredMixin, CreateView):
+    model = Author
+    form_class = AuthorForm
+    template_name = 'author_form.html'
+    success_url = reverse_lazy('author_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.method == 'POST':
+            context['detail_form'] = AuthorDetailForm(self.request.POST)
+        else:
+            context['detail_form'] = AuthorDetailForm()
+        return context
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        detail_form = context['detail_form']
+        if detail_form.is_valid():
+            author_detail = detail_form.save(commit=False)
+            author_detail.save()  # 先保存个人明细页面
+            author = form.save(commit=False)
+            author.au_detail = author_detail
+            author.save() # 再保存个人信息
+            return super().form_valid(form)
+        else:
+            return self.render_to_response(context)
+
+class AuthorDetail(LoginRequiredMixin, DetailView):
+    model = Author
+    template_name = 'author_detail.html'
+    context_object_name = 'author'
+
+class AuthorUpdate(LoginRequiredMixin, UpdateView):
+    model = Author
+    form_class = AuthorForm
+    template_name = 'author_form.html'
+    success_url = reverse_lazy('author_list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.method == 'POST':
+            context['detail_form'] = AuthorDetailForm(self.request.POST, instance=self.object.au_detail)
+        else:
+            context['detail_form'] = AuthorDetailForm(instance=self.object.au_detail)
+        return context
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        detail_form = context['detail_form']
+        if detail_form.is_valid():
+            author_detail = detail_form.save(commit=False)
+            author_detail.save()  # Save AuthorDetail first to update it
+            author = form.save(commit=False)
+            author.au_detail = author_detail
+            author.save()
+            return super().form_valid(form)
+        else:
+            return self.render_to_response(context)
+
+class AuthorDelete(LoginRequiredMixin, DeleteView):
+    model = Author
+    template_name = 'author_confirm_delete.html'
+    success_url = reverse_lazy('author_list')
